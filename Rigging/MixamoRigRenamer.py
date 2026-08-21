@@ -3,7 +3,8 @@
 Mina Pêcheux
 . v1: September 2021
 . v2: January 2022
-Email: mina.pecheux@gmail.com
+. v3: August 2026
+Email: mina.pecheux@gmail.com, joherrerar@unal.edu.co
 
 A very basic Blender addon to rename Mixamo rigs to the usual Blender convention:
 instead of having bone names like "LeftArm", you get back the "Arm.L" equivalent.
@@ -44,16 +45,17 @@ SOFTWARE.
 bl_info = {
     # required
     'name': 'Mixamo Rig Renamer',
-    'blender': (2, 93, 0),
+    'blender': (5, 2, 0),
     'category': 'Rigging',
     # optional
-    'version': (1, 0, 0),
-    'author': 'Mina Pêcheux',
+    'version': (3, 0, 0),
+    'author': 'Mina Pêcheux, Arturo Herrera',
     'description': 'A quick bone renamer to make Mixamo rigs compatible with Blender\'s usual convention (.L/.R).',
 }
 
 import bpy
 import re
+from bpy_extras import anim_utils
 
 # == GLOBAL VARIABLES
 PROPS = [
@@ -106,6 +108,7 @@ class MixamoRigRenamerOperator(bpy.types.Operator):
         for obj in bpy.data.objects:
             if obj.animation_data is not None:
                 object_actions[obj.name] = obj.animation_data.action
+                channelbag = anim_utils.action_get_channelbag_for_slot(obj.animation_data.action, obj.animation_data.action_slot)
                 obj.animation_data_clear()
 
         # change bone names (mixamo > blender) of selected armature
@@ -114,7 +117,7 @@ class MixamoRigRenamerOperator(bpy.types.Operator):
 
         # convert animation channel names
         for action in bpy.data.actions:
-            for curve in action.fcurves:
+            for curve in channelbag.fcurves:
                 self.replace_action_name(mixamo_prefix, curve)
 
         # re-assign remembered actions
